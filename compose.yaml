@@ -1,0 +1,9 @@
+services:
+  devops-status-app:
+    build: .
+    container_name: devops-status-app
+    ports:
+      - "5000:5000"
+    environment:
+      APP_ENV: production
+    restart: unless-stopped

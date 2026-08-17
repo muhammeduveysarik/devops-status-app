@@ -1,0 +1,31 @@
+name: Docker CI Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kaynak kodu indir
+        uses: actions/checkout@v4
+
+      - name: Docker image oluştur
+        run: docker build -t devops-status-app .
+
+      - name: Container'ı başlat
+        run: docker run -d --name status-app -p 5000:5000 devops-status-app
+
+      - name: Uygulamanın başlamasını bekle
+        run: sleep 5
+
+      - name: Health endpoint'ini test et
+        run: curl --fail http://localhost:5000/health
+
+      - name: Container durumunu göster
+        if: always()
+        run: docker ps -a
